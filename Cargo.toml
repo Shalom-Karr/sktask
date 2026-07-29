@@ -1,0 +1,14 @@
+[package]
+name = "sktask"
+version = "0.1.0"
+edition = "2021"
+description = "Fast zero-dependency CLI task manager for Windows"
+
+# No dependencies, deliberately. crates.io is unreachable behind this machine's
+# TLS-inspecting filter, and a diagnostic tool that cannot be built on a broken
+# machine is useless. Everything goes through raw kernel32/psapi/user32 FFI.
+[dependencies]
+
+[profile.release]
+strip = true
+opt-level = 2

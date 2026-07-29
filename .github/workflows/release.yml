@@ -1,0 +1,43 @@
+name: Release Build
+
+# Windows only, by design: sktask is raw kernel32/psapi/user32 FFI and cannot
+# build on another platform. There is no cross-platform story to add later.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build
+        run: cargo build --release
+
+      - name: Smoke test
+        run: |
+          ./target/release/sktask.exe --help
+          ./target/release/sktask.exe -n 5
+          ./target/release/sktask.exe -g
+
+      - name: Stage artifact
+        shell: bash
+        run: cp target/release/sktask.exe sktask-windows-x64.exe
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: sktask-windows-x64.exe
+          body_path: RELEASE_NOTES.md
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
