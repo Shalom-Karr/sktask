@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sktask: a tiny task manager for overloaded Windows PCs</title>
+<meta name="description" content="A small, free command-line task manager for Windows. It shows what is eating your memory, finds frozen programs and closes them, even when the computer is overloaded.">
+<link rel="canonical" href="https://sktask.shalomkarr.com/">
+<meta name="theme-color" content="#dce8f7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="sktask">
+<meta property="og:url" content="https://sktask.shalomkarr.com/">
+<meta property="og:title" content="sktask: a tiny task manager for overloaded Windows PCs">
+<meta property="og:description" content="See what is eating your memory and close it, even when the computer is overloaded. Try it in the page.">
+<meta property="og:image" content="https://sktask.shalomkarr.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="sktask listing the biggest programs on a pretend computer whose memory is almost full">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="sktask: a tiny task manager for overloaded Windows PCs">
+<meta name="twitter:description" content="See what is eating your memory and close it, even when the computer is overloaded.">
+<meta name="twitter:image" content="https://sktask.shalomkarr.com/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="name" href="/">sktask</a>
+    <nav aria-label="Main"><a href="#install">Install</a><a href="#limits">Limits</a><a href="https://github.com/Shalom-Karr/sktask">Source code</a></nav>
+  </div>
+</header>
+<main id="main">
+  <div class="top">
+    <div class="wrap hero">
+      <h1>When Windows is stuck, sktask still answers</h1>
+      <div>
+        <p>A tiny task manager you run by typing one word. It shows what is eating your memory, spots frozen programs, and closes them, even on a PC too overloaded to respond.</p>
+        <div class="get">
+          <a class="button" href="https://github.com/Shalom-Karr/sktask/releases/download/v0.1.0/sktask-windows-x64.exe">Download for Windows</a>
+          <small>Free for personal use, 326 KB</small>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="memory" id="memory" role="img" aria-label="Pretend computer memory, almost full. One program holds more than half.">
+    <div class="seg runaway" data-seg="runaway"><b>photo-sorter.exe</b><span></span></div>
+    <div class="seg s0" data-seg="browser"><b>Browser</b><span></span></div>
+    <div class="seg s1" data-seg="leftovers"><b>Leftovers</b><span></span></div>
+    <div class="seg s2" data-seg="shell"><b>Desktop</b><span></span></div>
+    <div class="seg s3" data-seg="rest"><b>Other apps</b><span></span></div>
+    <div class="seg s4" data-seg="windows"><b>Windows</b><span></span></div>
+    <div class="seg free" data-seg="free"><b>Free</b><span></span></div>
+  </div>
+  <div class="stage">
+    <div class="wrap play">
+      <div>
+        <div class="screen" id="screen" tabindex="0" role="region" aria-label="Pretend command window">
+          <div id="out"><pre class="cmd">&gt; sktask -n 9</pre><pre class="sum">RAM 14685/16384 MB (89%)  <span class="bad">** HIGH **</span>   processes 36   shown 32   hung 1  <span class="bad">** HUNG **</span>   inaccessible 4 (run elevated)</pre><pre>
+
+    PID   MEM MB  NAME                        GROUP
+   7312     9600  photo-sorter.exe            Other <span class="bad">[HUNG]</span>
+   4180      612  chrome.exe                  Browsers/WebView2
+   4236      344  chrome.exe                  Browsers/WebView2
+   6120      318  letter-writer.exe           Other
+   5528      287  chrome.exe                  Browsers/WebView2
+   6644      264  music-box.exe               Other
+   2016      221  explorer.exe                Windows shell
+   8024      187  python.exe                  Dev tooling
+   5604      156  chrome.exe                  Browsers/WebView2</pre></div>
+        </div>
+        <form class="type" id="type">
+          <label for="command">&gt;</label>
+          <input id="command" aria-label="Type a pretend command" placeholder="sktask --help" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+          <button>Run</button>
+        </form>
+      </div>
+      <div class="ask">
+        <div aria-live="polite"><h2 id="question">This computer is almost full. What would you close?</h2>
+        <p id="answer">The list shows the biggest programs first. The red block above is one of them.</p></div>
+        <div class="picks" id="picks"></div>
+        <p>Or look around:</p>
+        <div class="looks"><button type="button">sktask -g</button><button type="button">sktask --hung</button><button type="button">sktask -c -n 5</button></div>
+      </div>
+    </div>
+    <p class="wrap pretend">This is a pretend computer with made-up programs. Nothing here touches yours.</p>
+  </div>
+
+  <section class="part wrap" aria-labelledby="how">
+    <h2 id="how">Look, find, close</h2>
+    <p class="lead">A command line is a window where you type instead of click. You only need three short lines.</p>
+    <ol class="steps">
+      <li><h3>1. Look</h3><code>sktask</code><p>Lists the 20 programs using the most memory, biggest first. The top line shows how full the computer is.</p></li>
+      <li><h3>2. Find</h3><code>sktask --hung</code><p>Shows only programs with a window that has stopped responding. Each one has a number, called a PID.</p></li>
+      <li><h3>3. Close</h3><code>sktask -k 7312</code><p>Closes the program with that number, then checks again and tells you whether it is really gone.</p></li>
+    </ol>
+  </section>
+
+  <section class="part asks" aria-labelledby="asks">
+    <div class="wrap">
+      <h2 id="asks">What you want to know, and what to type</h2>
+      <dl>
+        <div><dt>Where is my memory going?</dt><dd><code>sktask -g</code></dd></div>
+        <div><dt>What is keeping the processor busy?</dt><dd><code>sktask -c -n 10</code></dd></div>
+        <div><dt>Is it frozen, or has it crashed?</dt><dd><code>sktask --hung</code></dd></div>
+        <div><dt>Which Chrome programs are running?</dt><dd><code>sktask -f chrome</code></dd></div>
+        <div><dt>Can I close all of them?</dt><dd><code>sktask -k chrome --force</code></dd></div>
+        <div><dt>Can I keep watching?</dt><dd><code>sktask -w</code></dd></div>
+        <div><dt>Can a script read it?</dt><dd><code>sktask -j</code></dd></div>
+        <div><dt>What else can it do?</dt><dd><code>sktask --help</code></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="part wrap" id="install" aria-labelledby="installing">
+    <div class="install">
+      <div>
+        <h2 id="installing">Install it before you need it</h2>
+        <p class="lead">There is no installer. It is one file for 64-bit Windows, and it does not need administrator rights.</p>
+        <div class="warn"><h3>Windows will probably warn you</h3><p>The file is not signed by a known company, so your browser or Windows may stop it. In the browser, choose Keep. If you see “Windows protected your PC”, choose More info, then Run anyway. Some work PCs, and Windows 11 with Smart App Control on, block unsigned programs completely.</p></div>
+      </div>
+      <ol>
+        <li><h3>Download the file</h3><p><a href="https://github.com/Shalom-Karr/sktask/releases/download/v0.1.0/sktask-windows-x64.exe">sktask-windows-x64.exe</a>, version 0.1.0. Leave it in your Downloads folder. Double-clicking it only flashes a window, because it is made to be typed.</p></li>
+        <li><h3>Open PowerShell</h3><p>Press the Windows key, type <code>powershell</code> and press Enter.</p></li>
+        <li><h3>Move it where Windows looks for commands</h3><p>Paste this line and press Enter. It also shortens the name to <code>sktask</code>.</p>
+          <div class="copy"><code>Move-Item "$HOME\Downloads\sktask-windows-x64.exe" "$env:LOCALAPPDATA\Microsoft\WindowsApps\sktask.exe"</code><button type="button">Copy</button></div></li>
+        <li><h3>Type its name</h3><div class="copy"><code>sktask</code><button type="button">Copy</button></div>
+          <p>To remove it later, delete that one file:</p>
+          <div class="copy"><code>Remove-Item "$env:LOCALAPPDATA\Microsoft\WindowsApps\sktask.exe"</code><button type="button">Copy</button></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="part tech" aria-labelledby="tech">
+    <div class="wrap">
+      <h2 id="tech">Why it keeps working when other tools stall</h2>
+      <p class="lead">sktask was written during a night spent on a PC that kept freezing. With memory 87% full and 873 processes running, PowerShell’s <code>Get-Process</code> took over two minutes. The finding that mattered, 350 abandoned processes holding 3.7 GB, was missed three times.</p>
+      <div class="two">
+        <div><h3>It asks Windows directly</h3><p>Plain <code>kernel32</code>, <code>psapi</code> and <code>user32</code> calls from Rust. No WMI, .NET or PowerShell, and no third-party packages. On a PC with about 1,000 processes, five runs took 0.06 to 0.33 seconds.</p></div>
+        <div><h3>It checks its own work</h3><p><code>TerminateProcess</code> only asks for a program to end. sktask waits half a second, lists the processes again, and reports what is still running.</p></div>
+        <div><h3>It knows frozen from gone</h3><p><code>--hung</code> tests every visible window with <code>IsHungAppWindow</code> and matches it to its process.</p></div>
+        <div><h3>It slows you down when it should</h3><p>If a name matches more than five processes, nothing is closed unless you add <code>--force</code>.</p></div>
+      </div>
+      <pre tabindex="0" role="region" aria-label="Example JSON output with made-up data">&gt; sktask -j -n 1
+{
+  "ram_used_mb": 14685, "ram_total_mb": 16384, "ram_pct": 89,
+  "process_count": 36, "listed_count": 32, "inaccessible_count": 4, "hung_count": 1,
+  "processes": [
+    {"pid":7312,"name":"photo-sorter.exe","mem_mb":9600,"cpu":0.0,"hung":true,"group":"Other"}
+  ]
+}</pre>
+    </div>
+  </section>
+
+  <section class="part wrap limits" id="limits" aria-labelledby="limit">
+    <h2 id="limit">What to know first</h2>
+    <ul>
+      <li>Closing a program this way loses unsaved work in it. With five matches or fewer, sktask does not ask “are you sure?”</li>
+      <li>A name matches anywhere, so <code>-k note</code> would also close a program called <code>my-notes.exe</code>. Use the number to be exact.</li>
+      <li>Windows protects some processes, such as its antivirus. sktask counts the ones it cannot open and leaves them out of the list. Running as administrator shows more.</li>
+      <li>If you close <code>explorer.exe</code>, the taskbar and desktop stay gone unless you add <code>--restart-shell</code>.</li>
+      <li>Programs share some memory, so the listed amounts do not add up exactly to the total.</li>
+      <li>Windows only. There are no buttons or menus, and it cannot manage startup programs or services.</li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Made by <a href="https://shalomkarr.com">Shalom Karr</a>. The source is open to read, and free for personal and non-commercial use.</p>
+    <a href="https://github.com/Shalom-Karr/sktask">Source code</a>
+    <a href="https://github.com/Shalom-Karr/sktask/blob/main/LICENSE">License</a>
+    <a href="https://github.com/Shalom-Karr/sktask/issues">Report a problem</a>
+  </div>
+</footer>
+</body>
+</html>

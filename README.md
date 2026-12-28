@@ -1,50 +1,30 @@
 # sktask
 
-A task manager for Windows that answers **instantly on a machine too loaded to
-answer**. Zero dependencies, no WMI, no .NET, no PowerShell — raw Win32 only.
+**A tiny task manager for Windows that still answers when the computer is too overloaded to.**
+It shows what is eating your memory, spots frozen programs, and closes them.
 
-```
-> sktask -g
-RAM 20601/32325 MB (63%)   processes 257   hung 0
+[Try it in your browser](https://sktask.shalomkarr.com/) · [Download for Windows](https://github.com/Shalom-Karr/sktask/releases/download/v0.1.0/sktask-windows-x64.exe) (326 KB)
 
-GROUP                   MEM MB     CPU%   PROCS
-Browsers/WebView2         3926      0.0      70
-Claude Code               2088      0.0       6
-Other                     1503      0.0     108
-Dev tooling               1121      0.0      22
-Windows shell              835      0.0       5
-Diagnostic litter           16      0.0       2
-```
+[![sktask on a pretend computer: one frozen program holds more than half of the memory](docs/screenshot.png)](https://sktask.shalomkarr.com/)
 
-## Why
+*The website's pretend computer, with made-up programs and numbers.*
 
-This was written during a night spent diagnosing a Windows machine that kept
-freezing. Every reading went through PowerShell, and PowerShell was the problem:
-on a machine at 87% RAM with 873 processes, `Get-Process` took **over two
-minutes** to return, `Get-CimInstance` failed outright with *"Call cancelled"*,
-and each attempt spawned another process competing with the thing being
-measured.
+## Quick start
 
-The diagnosis that mattered — 350 orphaned processes holding 3.7 GB — was missed
-three times because the output had to be scraped from formatted tables.
+1. Download [`sktask-windows-x64.exe`](https://github.com/Shalom-Karr/sktask/releases/download/v0.1.0/sktask-windows-x64.exe) into your Downloads folder.
+2. Open PowerShell and move it to a folder Windows already searches for commands. This also shortens its name to `sktask`:
 
-`sktask` exists so that never happens again. It is a 230 KB binary with no
-dependencies that starts in milliseconds and can emit JSON.
+   ```powershell
+   Move-Item "$HOME\Downloads\sktask-windows-x64.exe" "$env:LOCALAPPDATA\Microsoft\WindowsApps\sktask.exe"
+   ```
 
-## Install
+3. Type `sktask`.
 
-Download `sktask.exe` from
-[Releases](https://github.com/Shalom-Karr/sktask/releases) and put it on your
-`PATH`. Or build it:
+Any other folder on your `PATH` works too. To uninstall, delete that one file.
 
-```powershell
-cargo build --release
-```
+The file is not signed, so your browser or Windows may warn you. In the browser choose **Keep**; on "Windows protected your PC" choose **More info**, then **Run anyway**. Some work PCs, and Windows 11 with Smart App Control on, block unsigned programs completely.
 
-No network needed at build time — there are no dependencies to fetch. That is
-deliberate: a diagnostic tool you cannot build on a broken machine is useless.
-
-## Usage
+## What to type
 
 ```
 sktask                     what is running, biggest first
@@ -65,45 +45,41 @@ sktask --help              full help
 | `-c` | sample CPU over 300 ms, sort by CPU |
 | `-g` | group by application family |
 | `-f <pat>` | filter by name substring |
-| `--hung` | only non-responding processes |
+| `--hung` | only processes with a window that stopped responding |
 | `-k <pat\|pid>` | kill by name substring or PID |
 | `--force` | permit `-k` to kill more than 5 matches |
+| `--restart-shell` | start `explorer.exe` again after killing it |
 | `-j` | JSON output |
 | `-w` | watch, refresh every 2 s |
 
-## Design
+## Why it is different
 
-**`--hung` is the feature worth having.** Distinguishing a *hung* shell from a
-*crashed* one changes the fix entirely, and nothing in the portable process APIs
-exposes it. `sktask` enumerates visible windows with `EnumWindows`, tests each
-with `IsHungAppWindow`, and maps the results back to PIDs.
+- **It asks Windows directly.** Raw Win32 calls only: no WMI, no .NET, no PowerShell, no dependencies.
+- **It knows hung from crashed.** `--hung` finds windows that have stopped responding.
+- **It checks its kills.** It lists the processes again afterwards and reports what actually died.
+- **It is careful with broad matches.** More than five matches need `--force`.
 
-**CPU sampling is opt-in.** CPU time is a delta between two samples, so it costs
-300 ms. The default path skips it, which is why plain `sktask` returns
-immediately.
+The story behind it and the design decisions are in [docs/design.md](docs/design.md).
 
-**Kills are verified.** `TerminateProcess` only *requests* termination and
-returns straight away. `sktask` re-enumerates afterwards and reports what
-actually died, rather than reporting success for a process still running.
+## Honest limits
 
-**Killing `explorer.exe` restarts the shell.** Windows does not reliably do this
-itself, and the result is a desktop with no taskbar.
+- Killing a program loses its unsaved work, and with five matches or fewer there is no "are you sure?"
+- `-k` with a name matches any part of the name. Use the PID to be exact.
+- Protected processes, such as `MsMpEng` (Defender) and parts of `System`, cannot be opened without administrator rights. They are left out of the list, and the summary line says how many: `inaccessible 4 (run elevated)`.
+- Programs share some memory, so the listed amounts do not add up exactly to the total.
+- Windows only, 64-bit download only, and no graphical interface.
 
-**Grouping includes a `Diagnostic litter` category** for `taskkill`,
-`tasklist` and `sktask` itself — orphaned diagnostic processes are exactly the
-kind of thing that hides in a flat process list.
+## Build it
 
-## Limitation
+With [Rust](https://rustup.rs) installed on Windows:
 
-Protected processes — `MsMpEng` (Defender), parts of `System` — cannot be opened
-by a non-elevated caller, so their memory is not counted. The summary line
-reports how many were skipped:
-
-```
-processes 257   hung 0   inaccessible 4 (run elevated)
+```powershell
+cargo build --release
 ```
 
-Run from an elevated shell for a complete picture.
+The program is then at `target\release\sktask.exe`. There are no dependencies to fetch, so the build needs no network.
+
+The website is plain HTML, CSS and JavaScript in [`site/`](site/), with no build step.
 
 ## Licence
 
